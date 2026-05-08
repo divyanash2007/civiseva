@@ -10,7 +10,15 @@ engine = None
 SessionLocal = None
 
 if settings.DATABASE_URL:
-    engine = create_async_engine(settings.DATABASE_URL, echo=True)
+    engine = create_async_engine(
+        settings.DATABASE_URL, 
+        echo=True,
+        # Required for Supabase Connection Pooler (port 6543)
+        connect_args={
+            "prepared_statement_cache_size": 0,
+            "statement_cache_size": 0
+        }
+    )
     SessionLocal = async_sessionmaker(
         engine, class_=AsyncSession, expire_on_commit=False
     )
